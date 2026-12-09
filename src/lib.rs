@@ -116,7 +116,12 @@ impl SweepLine {
     }
 
     pub fn run(&mut self) -> f64 {
-        while let Some(event) = self.event_queue.pop() {
+        self.result = 0.0;
+        self.start_x = 0.0;
+        self.active_lines.clear();
+        // Work on a copy so the events stay available for later runs
+        let mut events = self.event_queue.clone();
+        while let Some(event) = events.pop() {
             self.process_event(event);
         }
         self.result
