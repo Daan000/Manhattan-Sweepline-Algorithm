@@ -1,8 +1,8 @@
-use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion};
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
+use manhattan_sweepline::{Line, Point, SweepLine};
+use rand::Rng;
 use std::hint::black_box;
 use std::time::Duration;
-use rand::Rng;
-use manhattan_sweepline::{Line, Point, SweepLine};
 
 // Lijnen met volledig willekeurige punten
 fn generate_random_lines(n: usize) -> Vec<Line> {
@@ -75,16 +75,20 @@ fn bench_sweepline(c: &mut Criterion) {
         });
 
         // 2. Weinig overlap distributie
-        group.bench_with_input(BenchmarkId::new("Weinig Overlap", size), size, |b, &size| {
-            let lines = generate_sparse_lines(size);
-            b.iter(|| {
-                let mut sl = SweepLine::default();
-                for &line in &lines {
-                    sl.add_line(line);
-                }
-                black_box(sl.run())
-            });
-        });
+        group.bench_with_input(
+            BenchmarkId::new("Weinig Overlap", size),
+            size,
+            |b, &size| {
+                let lines = generate_sparse_lines(size);
+                b.iter(|| {
+                    let mut sl = SweepLine::default();
+                    for &line in &lines {
+                        sl.add_line(line);
+                    }
+                    black_box(sl.run())
+                });
+            },
+        );
 
         // 3. Veel overlap distributie
         group.bench_with_input(BenchmarkId::new("Veel Overlap", size), size, |b, &size| {

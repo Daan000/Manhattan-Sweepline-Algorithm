@@ -72,7 +72,9 @@ struct Event {
 impl Ord for Event {
     fn cmp(&self, other: &Self) -> Ordering {
         // Draai other en self om zodat het linkste element eerst komt
-        other.point.cmp(&self.point)
+        other
+            .point
+            .cmp(&self.point)
             .then_with(|| other.event_type.cmp(&self.event_type))
     }
 }
@@ -111,7 +113,10 @@ impl SweepLine {
             "Line coordinates must be finite"
         );
 
-        assert!((line.start.y - line.end.y).abs() < 1e-6, "Lines must be horizontal");
+        assert!(
+            (line.start.y - line.end.y).abs() < 1e-6,
+            "Lines must be horizontal"
+        );
 
         if line.start > line.end {
             std::mem::swap(&mut line.start, &mut line.end);
