@@ -1,24 +1,28 @@
-//dankje gemini
 use manhattan_sweepline::*;
+
+fn assert_close(actual: f64, expected: f64) {
+    assert!(
+        (actual - expected).abs() < 1e-9,
+        "expected {expected}, got {actual}"
+    );
+}
 
 #[test]
 fn test_sweep_line_simple() {
     let mut sweep_line = SweepLine::default();
 
     sweep_line.add_line(Line {
-        id: 1,
         start: Point { x: 1.0, y: 1.0 },
         end: Point { x: 5.0, y: 1.0 },
     });
 
     sweep_line.add_line(Line {
-        id: 2,
         start: Point { x: 2.0, y: 2.0 },
         end: Point { x: 4.0, y: 2.0 },
     });
 
     let res = sweep_line.run();
-    assert_eq!(res, 6.0);
+    assert_close(res, 6.0);
 }
 #[test]
 fn test_sweep_line_complex() {
@@ -26,7 +30,6 @@ fn test_sweep_line_complex() {
 
     // Lijn 1: Brede basislijn
     sweep_line.add_line(Line {
-        id: 1,
         start: Point { x: 0.0, y: 2.0 },
         end: Point { x: 10.0, y: 2.0 },
     });
@@ -34,21 +37,18 @@ fn test_sweep_line_complex() {
     // Lijn 2: Middelhoge plateau dat start na de basislijn
     // en stopt voor de eerste grote piek
     sweep_line.add_line(Line {
-        id: 2,
         start: Point { x: 1.0, y: 3.0 },
         end: Point { x: 5.0, y: 3.0 },
     });
 
     // Lijn 3: Hoge piek die volledig bovenop Lijn 2 ligt
     sweep_line.add_line(Line {
-        id: 3,
         start: Point { x: 2.0, y: 5.0 },
         end: Point { x: 4.0, y: 5.0 },
     });
 
     // Lijn 4: Hoogste piek in het tweede deel van de basislijn
     sweep_line.add_line(Line {
-        id: 4,
         start: Point { x: 6.0, y: 6.0 },
         end: Point { x: 8.0, y: 6.0 },
     });
@@ -56,7 +56,6 @@ fn test_sweep_line_complex() {
     // Lijn 5: Lijn die start onder de hoogste piek (Lijn 4),
     // maar langer doorloopt op de x-as
     sweep_line.add_line(Line {
-        id: 5,
         start: Point { x: 7.0, y: 4.0 },
         end: Point { x: 9.0, y: 4.0 },
     });
@@ -64,7 +63,6 @@ fn test_sweep_line_complex() {
     // Lijn 6: Geïsoleerde lijn na een gap om te testen of
     // lege ruimtes op de x-as correct (als 0) berekend worden
     sweep_line.add_line(Line {
-        id: 6,
         start: Point { x: 12.0, y: 3.0 },
         end: Point { x: 14.0, y: 3.0 },
     });
@@ -86,7 +84,7 @@ fn test_sweep_line_complex() {
     // [12, 14]: breedte 2 * hoogte 3 (L6) = 6.0
     // Totaal: 2 + 3 + 10 + 3 + 2 + 6 + 6 + 4 + 2 + 0 + 6 = 44.0
 
-    assert_eq!(res, 44.0);
+    assert_close(res, 44.0);
 }
 #[test]
 fn test_sweep_line_reversed_coordinates() {
@@ -94,7 +92,6 @@ fn test_sweep_line_reversed_coordinates() {
 
     // De x-waarde van start is groter dan end, dit moet intern geswapt worden.
     sweep_line.add_line(Line {
-        id: 1,
         start: Point { x: 6.0, y: 4.0 },
         end: Point { x: 2.0, y: 4.0 },
     });
@@ -103,21 +100,19 @@ fn test_sweep_line_reversed_coordinates() {
     // Breedte: 6.0 - 2.0 = 4.0
     // Hoogte: 4.0
     // Oppervlakte: 4.0 * 4.0 = 16.0
-    assert_eq!(res, 16.0);
+    assert_close(res, 16.0);
 }
 #[test]
 fn test_sweep_line_identical_lines() {
     let mut sweep_line = SweepLine::default();
 
     sweep_line.add_line(Line {
-        id: 1,
         start: Point { x: 1.0, y: 5.0 },
         end: Point { x: 5.0, y: 5.0 },
     });
 
     // Identiek aan lijn 1, met uitzondering van het id
     sweep_line.add_line(Line {
-        id: 2,
         start: Point { x: 1.0, y: 5.0 },
         end: Point { x: 5.0, y: 5.0 },
     });
@@ -126,27 +121,25 @@ fn test_sweep_line_identical_lines() {
     // Ze bedekken exact dezelfde ruimte, dus de maximale hoogte blijft 5.0
     // en de oppervlakte overlapt niet extra.
     // 4.0 * 5.0 = 20.0
-    assert_eq!(res, 20.0);
+    assert_close(res, 20.0);
 }
 #[test]
 fn test_sweep_line_zero_width() {
     let mut sweep_line = SweepLine::default();
 
     sweep_line.add_line(Line {
-        id: 1,
         start: Point { x: 3.0, y: 10.0 },
         end: Point { x: 3.0, y: 10.0 },
     });
 
     sweep_line.add_line(Line {
-        id: 2,
         start: Point { x: 5.0, y: 5.0 },
         end: Point { x: 5.0, y: 5.0 },
     });
 
     let res = sweep_line.run();
     // Omdat dx (current_x - start_x) altijd 0 is, moet het resultaat 0 zijn.
-    assert_eq!(res, 0.0);
+    assert_close(res, 0.0);
 }
 #[test]
 fn test_sweep_line_staircase() {
@@ -154,19 +147,16 @@ fn test_sweep_line_staircase() {
 
     // Basis
     sweep_line.add_line(Line {
-        id: 1,
         start: Point { x: 0.0, y: 1.0 },
         end: Point { x: 4.0, y: 1.0 },
     });
     // Midden trede
     sweep_line.add_line(Line {
-        id: 2,
         start: Point { x: 1.0, y: 2.0 },
         end: Point { x: 3.0, y: 2.0 },
     });
     // Top
     sweep_line.add_line(Line {
-        id: 3,
         start: Point { x: 1.5, y: 3.0 },
         end: Point { x: 2.5, y: 3.0 },
     });
@@ -180,5 +170,5 @@ fn test_sweep_line_staircase() {
     // [2.5, 3.0]: breedte 0.5 * hoogte 2.0 = 1.0
     // [3.0, 4.0]: breedte 1.0 * hoogte 1.0 = 1.0
     // Totaal: 1.0 + 1.0 + 3.0 + 1.0 + 1.0 = 7.0
-    assert_eq!(res, 7.0);
+    assert_close(res, 7.0);
 }

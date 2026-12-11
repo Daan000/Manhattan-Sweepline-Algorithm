@@ -27,37 +27,42 @@ impl PartialOrd for Point {
 }
 #[derive(Debug, Clone, Copy)]
 pub struct Line {
-    pub id: usize,
     pub start: Point,
     pub end: Point,
 }
-impl Ord for Line {
+#[derive(Debug, Clone, Copy)]
+struct IndexedLine {
+    id: usize,
+    line: Line,
+}
+impl Ord for IndexedLine {
     fn cmp(&self, other: &Self) -> Ordering {
-        self.start
+        self.line
+            .start
             .y
-            .partial_cmp(&other.start.y)
+            .partial_cmp(&other.line.start.y)
             .unwrap_or(Ordering::Equal)
             .then_with(|| self.id.cmp(&other.id))
     }
 }
 
-impl PartialOrd for Line {
+impl PartialOrd for IndexedLine {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl PartialEq for Line {
+impl PartialEq for IndexedLine {
     fn eq(&self, other: &Self) -> bool {
         self.cmp(other) == Ordering::Equal
     }
 }
 
-impl Eq for Line {}
+impl Eq for IndexedLine {}
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum EventType {
-    Start(Line),
-    End(Line),
+enum EventType {
+    Start(IndexedLine),
+    End(IndexedLine),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Event {
@@ -79,7 +84,8 @@ impl PartialOrd for Event {
 }
 pub struct SweepLine {
     event_queue: BinaryHeap<Event>,
-    active_lines: BTreeSet<Line>,
+    active_lines: BTreeSet<IndexedLine>,
+    next_id: usize,
     start_x: f64,
     result: f64,
 }
@@ -88,6 +94,7 @@ impl SweepLine {
         Self {
             event_queue: BinaryHeap::new(),
             active_lines: BTreeSet::new(),
+            next_id: 0,
             start_x: 0.0,
             result: 0.0,
         }
@@ -110,14 +117,22 @@ impl SweepLine {
             std::mem::swap(&mut line.start, &mut line.end);
         }
 
+        let indexed = IndexedLine {
+            id: self.next_id,
+            line,
+        };
+
+        self.next_id = self.next_id.wrapping_add(1);
+
         self.event_queue.push(Event {
             point: line.start,
-            event_type: EventType::Start(line),
+            event_type: EventType::Start(indexed),
         });
+        self.next_id = self.next_id.wrapping_add(1);
 
         self.event_queue.push(Event {
             point: line.end,
-            event_type: EventType::End(line),
+            event_type: EventType::End(indexed),
         });
     }
 
@@ -137,7 +152,7 @@ impl SweepLine {
         let max_height = self
             .active_lines
             .last()
-            .map_or(0.0, |line| line.start.y)
+            .map_or(0.0, |active| active.line.start.y)
             .max(0.0); // height can't be negative
 
         let current_x = event.point.x;
