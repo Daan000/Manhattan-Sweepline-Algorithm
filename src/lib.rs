@@ -95,8 +95,14 @@ impl SweepLine {
 
     /// # Panics
     ///
-    /// Will panic if the line is not horizontal.
+    /// Will panic if a coordinate is NaN or infinite, or if the line is not horizontal.
     pub fn add_line(&mut self, mut line: Line) {
+        assert!(
+            [line.start.x, line.start.y, line.end.x, line.end.y]
+                .iter()
+                .all(|c| c.is_finite()),
+            "Line coordinates must be finite"
+        );
 
         assert!((line.start.y - line.end.y).abs() < 1e-6, "Lines must be horizontal");
 
