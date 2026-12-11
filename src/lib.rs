@@ -65,7 +65,7 @@ enum EventType {
     End(IndexedLine),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Event {
+struct Event {
     point: Point,
     event_type: EventType,
 }
