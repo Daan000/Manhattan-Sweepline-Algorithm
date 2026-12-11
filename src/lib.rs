@@ -119,7 +119,7 @@ impl SweepLine {
         self.result = 0.0;
         self.start_x = 0.0;
         self.active_lines.clear();
-        // Work on a copy so the events stay available for later runs
+
         let mut events = self.event_queue.clone();
         while let Some(event) = events.pop() {
             self.process_event(event);
@@ -131,7 +131,8 @@ impl SweepLine {
         let max_height = self
             .active_lines
             .last()
-            .map_or(0.0, |line| line.start.y);
+            .map_or(0.0, |line| line.start.y)
+            .max(0.0); // height can't be negative
 
         let current_x = event.point.x;
         self.result += (current_x - self.start_x) * max_height;
