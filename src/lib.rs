@@ -133,7 +133,6 @@ impl SweepLine {
             point: line.start,
             event_type: EventType::Start(indexed),
         });
-        self.next_id = self.next_id.wrapping_add(1);
 
         self.event_queue.push(Event {
             point: line.end,
